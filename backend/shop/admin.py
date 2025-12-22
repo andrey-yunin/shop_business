@@ -10,7 +10,7 @@ class CategoryAdmin(admin.ModelAdmin):
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     """Настройки для модели Product в административной панели."""
-    list_display = ('name', 'category', 'price', 'stock', 'created_at', 'updated_at')
+    list_display = ('id', 'name', 'category', 'price', 'stock', 'created_at', 'updated_at')
     search_fields = ('name', 'description')
     list_filter = ('category', 'created_at', 'updated_at')
     readonly_fields = ('created_at', 'updated_at')

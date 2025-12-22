@@ -1,6 +1,6 @@
 from rest_framework import viewsets
-from .models import Category, Product
-from .serializers import CategorySerializer, ProductSerializer
+from .models import Category, Product, Order
+from .serializers import CategorySerializer, ProductSerializer, OrderSerializer
 
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
     """
@@ -17,3 +17,13 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     lookup_field = 'slug'
+
+class OrderViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint для создания и просмотра заказов.
+    - `POST`: создание нового заказа.
+    - `GET`: список всех заказов.
+    - `GET /api/orders/{id}/`: просмотр конкретного заказа.
+    """
+    queryset = Order.objects.all().order_by('-created_at')
+    serializer_class = OrderSerializer
