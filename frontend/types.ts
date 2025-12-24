@@ -6,7 +6,7 @@ export interface Category {
 
 export interface Product {
   id: number;
-  category: Category;
+  category: Category | number;
   name: string;
   slug: string;
   description: string;
@@ -14,4 +14,5 @@ export interface Product {
   stock: number;
   created_at: string;
   updated_at: string;
+  image?: string | null;
 }

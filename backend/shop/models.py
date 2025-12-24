@@ -17,7 +17,7 @@ class Category(models.Model):
 class Product(models.Model):
     category = models.ForeignKey(Category, related_name='products', on_delete=models.CASCADE, verbose_name="Категория")
     name = models.CharField(max_length=200, db_index=True, verbose_name="Название")
-    slug = models.SlugField(max_length=200, db_index=True)
+    slug = models.SlugField(max_length=200, db_index=True, unique=True)
     description = models.TextField(verbose_name="Описание", blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Цена")
     stock = models.PositiveIntegerField(verbose_name="Остаток на складе")
@@ -51,7 +51,7 @@ class Order(models.Model):
         verbose_name_plural = 'Заказы'
 
     def __str__(self):
-        return f'Order {self.id}'
+        return f'Заказ {self.id} от {self.first_name} {self.last_name}'
 
 
 class OrderItem(models.Model):
@@ -65,4 +65,4 @@ class OrderItem(models.Model):
         verbose_name_plural = 'Позиции заказа'
 
     def __str__(self):
-        return str(self.id)
+        return f'{self.product.name} (x{self.quantity})'

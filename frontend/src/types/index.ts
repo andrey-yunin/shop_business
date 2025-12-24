@@ -27,6 +27,7 @@ export interface Order {
   last_name: string;
   email: string;
   address: string;
+  postal_code: string;
   city: string;
   items: OrderItem[];
 }

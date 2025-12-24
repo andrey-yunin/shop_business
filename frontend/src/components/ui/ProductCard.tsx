@@ -1,14 +1,19 @@
+'use client';
+
 import Link from 'next/link';
 import { Product } from '../../types';
+import { useCartStore } from '../../store/cart';
 
 interface ProductCardProps {
   product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const addItem = useCartStore((state) => state.addItem);
+
   return (
     <div className="group border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-all bg-white flex flex-col h-full">
-      <Link href={`/product/${product.id}`} className="block mb-4">
+      <Link href={`/product/${product.slug}`} className="block mb-4">
         <div className="aspect-square bg-gray-100 rounded-md flex items-center justify-center text-gray-400 mb-4 group-hover:bg-gray-50 transition-colors">
            {/* В будущем здесь будет <Image /> */}
            <span className="text-4xl">📦</span>
@@ -23,7 +28,10 @@ export function ProductCard({ product }: ProductCardProps) {
            <span className="text-2xl font-bold text-gray-900">{Number(product.price).toLocaleString('ru-RU')} ₽</span>
         </div>
         
-        <button className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors font-medium active:scale-95 transform">
+        <button 
+          onClick={() => addItem(product)}
+          className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors font-medium active:scale-95 transform"
+        >
           В корзину
         </button>
       </div>
