@@ -9,4 +9,5 @@ router.register(r'orders', views.OrderViewSet)
 
 urlpatterns = [
     path('', include(router.urls)),
+    path('register/', views.UserRegistrationView.as_view(), name='register'),
 ]

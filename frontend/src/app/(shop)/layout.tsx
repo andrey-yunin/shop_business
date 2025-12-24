@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CartBadge } from '../../components/ui/CartBadge';
+import UserMenu from '../../components/ui/UserMenu';
 
 export default function ShopLayout({
   children,
@@ -14,6 +15,7 @@ export default function ShopLayout({
             DjangoShop
           </Link>
           <nav className="flex items-center gap-4">
+            <UserMenu />
             <CartBadge />
           </nav>
         </div>
