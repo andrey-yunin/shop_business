@@ -15,9 +15,11 @@ class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     lookup_field = 'slug'  # Ищем товары по слагу
-    filter_backends = [filters.SearchFilter, DjangoFilterBackend]
+    filter_backends = [filters.SearchFilter, DjangoFilterBackend, filters.OrderingFilter]
     search_fields = ['name', 'description']
     filterset_fields = ['category__slug']
+    ordering_fields = ['price', 'created_at']
+    ordering = ['-created_at']
 
 class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.all()

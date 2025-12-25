@@ -7,13 +7,18 @@ import { CategorySidebar } from '../../components/ui/CategorySidebar';
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string; category?: string }>;
+  searchParams: Promise<{ 
+    q?: string; 
+    page?: string; 
+    category?: string;
+    sort?: string;
+  }>;
 }) {
-  const { q, page, category } = await searchParams;
+  const { q, page, category, sort } = await searchParams;
   const currentPage = page ? parseInt(page) : 1;
 
   const [data, categoriesData] = await Promise.all([
-    getProducts(q, currentPage, category),
+    getProducts(q, currentPage, category, undefined, undefined, sort),
     getCategories()
   ]);
 
@@ -27,6 +32,29 @@ export default async function HomePage({
       <div className="flex flex-col md:flex-row gap-8">
         <aside className="w-full md:w-64 flex-shrink-0">
           <CategorySidebar categories={categories} currentCategory={category} />
+          
+          {/* Фильтр по цене и Сортировка */}
+          <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 mt-6">
+            <h3 className="font-bold text-lg mb-4">Фильтры</h3>
+            <form action="/" method="GET" className="space-y-4">
+              {/* Сохраняем текущие параметры поиска и категории */}
+              {q && <input type="hidden" name="q" value={q} />}
+              {category && <input type="hidden" name="category" value={category} />}
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Сортировка</label>
+                <select name="sort" defaultValue={sort} className="w-full border border-gray-300 rounded px-2 py-1 text-sm">
+                  <option value="-created_at">Сначала новые</option>
+                  <option value="price">Сначала дешевые</option>
+                  <option value="-price">Сначала дорогие</option>
+                </select>
+              </div>
+
+              <button type="submit" className="w-full bg-gray-800 text-white py-2 rounded text-sm hover:bg-gray-700">
+                Применить
+              </button>
+            </form>
+          </div>
         </aside>
 
         <div className="flex-grow">
@@ -34,6 +62,7 @@ export default async function HomePage({
         <h1 className="text-3xl font-bold">Витрина товаров</h1>
         <form action="/" method="GET" className="flex gap-2 w-full sm:w-auto">
           {category && <input type="hidden" name="category" value={category} />}
+          {sort && <input type="hidden" name="sort" value={sort} />}
           <input
             type="text"
             name="q"
