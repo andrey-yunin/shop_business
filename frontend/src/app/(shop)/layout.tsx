@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { CartBadge } from '../../components/ui/CartBadge';
 import UserMenu from '../../components/ui/UserMenu';
+import { Footer } from '../../components/ui/Footer';
+import { ContactWidget } from '../../components/ui/ContactWidget';
 
 export default function ShopLayout({
   children,
@@ -25,11 +27,8 @@ export default function ShopLayout({
         {children}
       </main>
 
-      <footer className="bg-gray-900 text-white py-8">
-        <div className="container mx-auto px-4 text-center text-gray-400">
-          &copy; {new Date().getFullYear()} DjangoShop. All rights reserved.
-        </div>
-      </footer>
+      <Footer />
+      <ContactWidget />
     </div>
   );
 }
