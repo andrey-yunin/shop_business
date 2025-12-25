@@ -3,12 +3,31 @@ import { getProducts } from '../../lib/api';
 import { Product } from '../../../types';
 import { AddToCartButton } from '../../components/ui/AddToCartButton';
 
-export default async function HomePage() {
-  const products: Product[] = await getProducts();
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
+  const products: Product[] = await getProducts(q);
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8">Витрина товаров</h1>
+      <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+        <h1 className="text-3xl font-bold">Витрина товаров</h1>
+        <form action="/" method="GET" className="flex gap-2 w-full sm:w-auto">
+          <input
+            type="text"
+            name="q"
+            defaultValue={q}
+            placeholder="Поиск товаров..."
+            className="border border-gray-300 rounded-md px-3 py-2 w-full sm:w-64"
+          />
+          <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+            Найти
+          </button>
+        </form>
+      </div>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {products.map((product) => (

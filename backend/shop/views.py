@@ -1,4 +1,4 @@
-from rest_framework import viewsets, generics
+from rest_framework import viewsets, generics, filters
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from .models import Category, Product, Order
 from .serializers import CategorySerializer, ProductSerializer, OrderSerializer, UserRegistrationSerializer
@@ -13,6 +13,8 @@ class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     lookup_field = 'slug'  # Ищем товары по слагу
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['name', 'description']
 
 class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.all()
