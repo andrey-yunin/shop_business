@@ -1,23 +1,39 @@
 import Link from 'next/link';
-import { getProducts } from '../../lib/api';
-import { Product, PaginatedResponse } from '../../../types';
+import { getProducts, getCategories } from '../../lib/api';
+import { Product, PaginatedResponse, Category } from '../../../types';
 import { AddToCartButton } from '../../components/ui/AddToCartButton';
+import { CategorySidebar } from '../../components/ui/CategorySidebar';
 
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; category?: string }>;
 }) {
-  const { q, page } = await searchParams;
+  const { q, page, category } = await searchParams;
   const currentPage = page ? parseInt(page) : 1;
-  const data: PaginatedResponse<Product> = await getProducts(q, currentPage);
+
+  const [data, categoriesData] = await Promise.all([
+    getProducts(q, currentPage, category),
+    getCategories()
+  ]);
+
+  // Если API возвращает пагинированный ответ (из-за кеша или настроек), извлекаем массив
+  const categories = Array.isArray(categoriesData) ? categoriesData : (categoriesData as any).results || [];
+
   const products = data.results;
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+      <div className="flex flex-col md:flex-row gap-8">
+        <aside className="w-full md:w-64 flex-shrink-0">
+          <CategorySidebar categories={categories} currentCategory={category} />
+        </aside>
+
+        <div className="flex-grow">
+          <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
         <h1 className="text-3xl font-bold">Витрина товаров</h1>
         <form action="/" method="GET" className="flex gap-2 w-full sm:w-auto">
+          {category && <input type="hidden" name="category" value={category} />}
           <input
             type="text"
             name="q"
@@ -60,7 +76,7 @@ export default async function HomePage({
       <div className="mt-12 flex justify-center gap-4">
         {data.previous && (
           <Link
-            href={`/?${new URLSearchParams({ ...(q ? { q } : {}), page: (currentPage - 1).toString() })}`}
+            href={`/?${new URLSearchParams({ ...(q ? { q } : {}), ...(category ? { category } : {}), page: (currentPage - 1).toString() })}`}
             className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 text-gray-700"
           >
             &larr; Назад
@@ -69,12 +85,14 @@ export default async function HomePage({
         
         {data.next && (
           <Link
-            href={`/?${new URLSearchParams({ ...(q ? { q } : {}), page: (currentPage + 1).toString() })}`}
+            href={`/?${new URLSearchParams({ ...(q ? { q } : {}), ...(category ? { category } : {}), page: (currentPage + 1).toString() })}`}
             className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 text-gray-700"
           >
             Вперед &rarr;
           </Link>
         )}
+      </div>
+        </div>
       </div>
     </div>
   );

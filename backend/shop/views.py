@@ -1,4 +1,5 @@
 from rest_framework import viewsets, generics, filters
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from .models import Category, Product, Order
 from .serializers import CategorySerializer, ProductSerializer, OrderSerializer, UserRegistrationSerializer
@@ -8,13 +9,15 @@ class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
     lookup_field = 'slug'  # Ищем категории по слагу
+    pagination_class = None
 
 class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     lookup_field = 'slug'  # Ищем товары по слагу
-    filter_backends = [filters.SearchFilter]
+    filter_backends = [filters.SearchFilter, DjangoFilterBackend]
     search_fields = ['name', 'description']
+    filterset_fields = ['category__slug']
 
 class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.all()
