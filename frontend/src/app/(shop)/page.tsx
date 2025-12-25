@@ -1,15 +1,17 @@
 import Link from 'next/link';
 import { getProducts } from '../../lib/api';
-import { Product } from '../../../types';
+import { Product, PaginatedResponse } from '../../../types';
 import { AddToCartButton } from '../../components/ui/AddToCartButton';
 
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; page?: string }>;
 }) {
-  const { q } = await searchParams;
-  const products: Product[] = await getProducts(q);
+  const { q, page } = await searchParams;
+  const currentPage = page ? parseInt(page) : 1;
+  const data: PaginatedResponse<Product> = await getProducts(q, currentPage);
+  const products = data.results;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -52,6 +54,27 @@ export default async function HomePage({
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Пагинация */}
+      <div className="mt-12 flex justify-center gap-4">
+        {data.previous && (
+          <Link
+            href={`/?${new URLSearchParams({ ...(q ? { q } : {}), page: (currentPage - 1).toString() })}`}
+            className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 text-gray-700"
+          >
+            &larr; Назад
+          </Link>
+        )}
+        
+        {data.next && (
+          <Link
+            href={`/?${new URLSearchParams({ ...(q ? { q } : {}), page: (currentPage + 1).toString() })}`}
+            className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 text-gray-700"
+          >
+            Вперед &rarr;
+          </Link>
+        )}
       </div>
     </div>
   );

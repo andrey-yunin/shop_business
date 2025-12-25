@@ -19,6 +19,7 @@ class ProductViewSet(viewsets.ModelViewSet):
 class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.all()
     serializer_class = OrderSerializer
+    pagination_class = None
     # Разрешаем создание всем (гостям), но просмотр списка может требовать логики
     
     def get_queryset(self):

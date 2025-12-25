@@ -47,6 +47,14 @@ class Order(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Создан")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Обновлен")
     paid = models.BooleanField(default=False, verbose_name="Оплачен")
+    STATUS_CHOICES = (
+        ('new', 'Новый'),
+        ('processing', 'В обработке'),
+        ('shipped', 'Отправлен'),
+        ('completed', 'Выполнен'),
+        ('canceled', 'Отменен'),
+    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new', verbose_name="Статус")
 
     class Meta:
         ordering = ('-created_at',)

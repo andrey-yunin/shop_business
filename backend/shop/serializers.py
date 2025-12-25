@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from .models import Category, Product, Order, OrderItem
 from django.contrib.auth.models import User
+from django.core.mail import send_mail
+from django.conf import settings
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
@@ -24,13 +26,22 @@ class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         # Важно: добавили 'postal_code'
-        fields = ['id', 'first_name', 'last_name', 'email', 'address', 'postal_code', 'city', 'items', 'created_at', 'paid']
+        fields = ['id', 'first_name', 'last_name', 'email', 'address', 'postal_code', 'city', 'items', 'created_at', 'paid', 'status']
 
     def create(self, validated_data):
         items_data = validated_data.pop('items')
         order = Order.objects.create(**validated_data)
         for item_data in items_data:
             OrderItem.objects.create(order=order, price=item_data['product'].price, **item_data)
+        
+        # Отправка email уведомления
+        send_mail(
+            subject=f'Заказ #{order.id} успешно создан',
+            message=f'Здравствуйте, {order.first_name}!\n\nВаш заказ #{order.id} принят в обработку.\nСпасибо за покупку в DjangoShop!',
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[order.email],
+            fail_silently=True,
+        )
         return order
 
 class UserRegistrationSerializer(serializers.ModelSerializer):

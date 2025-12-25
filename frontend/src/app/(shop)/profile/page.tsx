@@ -5,6 +5,22 @@ import { useRouter } from 'next/navigation';
 import { Order } from '../../../../types';
 import Link from 'next/link';
 
+const STATUS_MAP: Record<string, string> = {
+  new: 'Новый',
+  processing: 'В обработке',
+  shipped: 'Отправлен',
+  completed: 'Выполнен',
+  canceled: 'Отменен',
+};
+
+const STATUS_COLORS: Record<string, string> = {
+  new: 'bg-blue-100 text-blue-800',
+  processing: 'bg-yellow-100 text-yellow-800',
+  shipped: 'bg-purple-100 text-purple-800',
+  completed: 'bg-green-100 text-green-800',
+  canceled: 'bg-red-100 text-red-800',
+};
+
 export default function ProfilePage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -75,6 +91,9 @@ export default function ProfilePage() {
                       от {new Date(order.created_at).toLocaleDateString()}
                     </span>
                   </div>
+                  <span className={`px-2 py-1 rounded text-xs mr-2 ${STATUS_COLORS[order.status] || 'bg-gray-100'}`}>
+                    {STATUS_MAP[order.status] || order.status}
+                  </span>
                   <span className={`px-2 py-1 rounded text-xs ${order.paid ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
                     {order.paid ? 'Оплачен' : 'Ожидает оплаты'}
                   </span>

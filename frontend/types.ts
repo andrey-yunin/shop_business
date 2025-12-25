@@ -32,4 +32,12 @@ export interface Order {
   items: OrderItem[];
   created_at: string;
   paid: boolean;
+  status: string;
+}
+
+export interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
 }
