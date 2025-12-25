@@ -16,3 +16,20 @@ export interface Product {
   updated_at: string;
   image?: string | null;
 }
+
+export interface OrderItem {
+  product: number; // ID продукта
+  quantity: number;
+}
+
+export interface Order {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  address: string;
+  city: string;
+  items: OrderItem[];
+  created_at: string;
+  paid: boolean;
+}

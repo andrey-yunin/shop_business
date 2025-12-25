@@ -39,10 +39,10 @@ export default function LoginPage() {
       // Сохраняем токены
       localStorage.setItem('access_token', data.access);
       localStorage.setItem('refresh_token', data.refresh);
+      localStorage.setItem('username', formData.username);
 
       // Перенаправляем на главную
-      router.push('/');
-      router.refresh(); // Обновляем состояние приложения
+      window.location.href = '/';
     } catch (err: any) {
       setError(err.message);
     }

@@ -35,9 +35,9 @@ export default function UserMenu() {
 
   return (
     <div className="flex items-center gap-4">
-      <span className="text-gray-900 font-medium">
+      <Link href="/profile" className="text-gray-900 font-medium hover:text-blue-600">
         Привет, {username}
-      </span>
+      </Link>
       <button
         onClick={() => {
           localStorage.removeItem('access_token');
