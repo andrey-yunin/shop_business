@@ -11,7 +11,7 @@ class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         # Важно: добавили поле 'slug'
-        fields = ['id', 'category', 'name', 'slug', 'description', 'price', 'stock', 'created_at', 'updated_at']
+        fields = ['id', 'category', 'name', 'slug', 'description', 'price', 'image', 'stock', 'created_at', 'updated_at']
 
 class OrderItemSerializer(serializers.ModelSerializer):
     class Meta:

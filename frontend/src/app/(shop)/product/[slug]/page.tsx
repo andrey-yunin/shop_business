@@ -33,7 +33,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <div className="bg-gray-50 rounded-lg aspect-square flex items-center justify-center text-gray-300 overflow-hidden relative">
           {product.image ? (
             <img
-              src={product.image}
+              src={product.image.startsWith('http') ? product.image : `http://localhost:8000${product.image}`}
               alt={product.name}
               className="w-full h-full object-cover"
             />
