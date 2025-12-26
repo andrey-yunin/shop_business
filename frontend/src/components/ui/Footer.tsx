@@ -20,7 +20,7 @@ export function Footer() {
               <li><Link href="/" className="hover:text-white transition-colors">Каталог</Link></li>
               <li><Link href="/profile" className="hover:text-white transition-colors">Личный кабинет</Link></li>
               <li><Link href="/cart" className="hover:text-white transition-colors">Корзина</Link></li>
-              <li><Link href="#" className="hover:text-white transition-colors">Доставка и оплата</Link></li>
+              <li><Link href="/delivery" className="hover:text-white transition-colors">Доставка и оплата</Link></li>
             </ul>
           </div>
 
@@ -31,7 +31,7 @@ export function Footer() {
               <li><Link href="#" className="hover:text-white transition-colors">О нас</Link></li>
               <li><Link href="#" className="hover:text-white transition-colors">Контакты</Link></li>
               <li><Link href="/privacy" className="hover:text-white transition-colors">Политика конфиденциальности</Link></li>
-              <li><Link href="#" className="hover:text-white transition-colors">Публичная оферта</Link></li>
+              <li><Link href="/terms" className="hover:text-white transition-colors">Публичная оферта</Link></li>
             </ul>
           </div>
 
