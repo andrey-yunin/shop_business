@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Category, Product, Order, OrderItem
+from .models import Category, Product, Order, OrderItem, ProductImage
 from django.contrib.auth.models import User
 from django.core.mail import send_mail
 from django.conf import settings
@@ -9,11 +9,18 @@ class CategorySerializer(serializers.ModelSerializer):
         model = Category
         fields = ['id', 'name', 'slug']
 
+class ProductImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductImage
+        fields = ['id', 'image']
+
 class ProductSerializer(serializers.ModelSerializer):
+    images = ProductImageSerializer(many=True, read_only=True)
+
     class Meta:
         model = Product
         # Важно: добавили поле 'slug'
-        fields = ['id', 'category', 'name', 'slug', 'description', 'price', 'image', 'stock', 'created_at', 'updated_at']
+        fields = ['id', 'category', 'name', 'slug', 'description', 'price', 'image', 'images', 'stock', 'created_at', 'updated_at']
 
 class OrderItemSerializer(serializers.ModelSerializer):
     class Meta:

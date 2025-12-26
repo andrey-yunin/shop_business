@@ -1,10 +1,14 @@
 from django.contrib import admin
-from .models import Category, Product, Order, OrderItem
+from .models import Category, Product, Order, OrderItem, ProductImage
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ['name', 'slug']
     prepopulated_fields = {'slug': ('name',)}
+
+class ProductImageInline(admin.TabularInline):
+    model = ProductImage
+    extra = 3
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
@@ -12,6 +16,18 @@ class ProductAdmin(admin.ModelAdmin):
     list_filter = ['category', 'created_at']
     list_editable = ['price', 'stock']
     prepopulated_fields = {'slug': ('name',)}
+    fieldsets = (
+        ('Основная информация', {
+            'fields': ('category', 'name', 'slug', 'description')
+        }),
+        ('Изображения', {
+            'fields': ('image',)
+        }),
+        ('Цены и наличие', {
+            'fields': ('price', 'stock')
+        }),
+    )
+    inlines = [ProductImageInline]
 
 class OrderItemInline(admin.TabularInline):
     model = OrderItem

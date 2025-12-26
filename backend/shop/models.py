@@ -36,6 +36,14 @@ class Product(models.Model):
         return self.name
 
 
+class ProductImage(models.Model):
+    product = models.ForeignKey(Product, related_name='images', on_delete=models.CASCADE, verbose_name="Товар")
+    image = models.ImageField(upload_to='products/gallery/%Y/%m/%d', verbose_name="Изображение")
+
+    class Meta:
+        verbose_name = "Дополнительное фото"
+        verbose_name_plural = "Дополнительные фото"
+
 class Order(models.Model):
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Пользователь")
     first_name = models.CharField(max_length=50, verbose_name="Имя")

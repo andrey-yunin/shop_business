@@ -28,7 +28,27 @@ export default async function HomePage({
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="flex flex-col md:flex-row gap-8">
+      {/* Геройский блок (Hero Section) */}
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-8 md:p-12 mb-12 text-white shadow-lg relative overflow-hidden">
+        <div className="relative z-10 max-w-2xl">
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+            Технологии будущего <br/> уже здесь
+          </h1>
+          <p className="text-lg md:text-xl text-blue-100 mb-8 leading-relaxed">
+            Обновите свои гаджеты с DjangoShop. Лучшие цены на электронику, быстрая доставка и гарантия качества.
+          </p>
+          <a 
+            href="#catalog" 
+            className="inline-block bg-white text-blue-600 font-bold py-3 px-8 rounded-full hover:bg-blue-50 transition-colors shadow-md"
+          >
+            Смотреть каталог
+          </a>
+        </div>
+        <div className="absolute top-0 right-0 -mt-20 -mr-20 w-96 h-96 bg-white opacity-10 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 right-20 w-72 h-72 bg-blue-400 opacity-20 rounded-full blur-2xl"></div>
+      </div>
+
+      <div id="catalog" className="flex flex-col md:flex-row gap-8">
         <aside className="w-full md:w-64 flex-shrink-0">
           <CategorySidebar categories={categories} currentCategory={category} />
           
@@ -73,33 +93,55 @@ export default async function HomePage({
             </form>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {products.map((product) => (
-              <div key={product.id} className="border rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow bg-white h-full flex flex-col">
-                <Link href={`/product/${product.slug}`} className="group flex-grow">
-                  <div className="aspect-square bg-gray-100 rounded-md mb-4 flex items-center justify-center overflow-hidden relative">
-                    {product.image ? (
-                      <img src={product.image.startsWith('http') ? product.image : `http://localhost:8000${product.image}`} alt={product.name} className="object-cover w-full h-full" />
-                    ) : (
-                      <span className="text-4xl">📦</span>
-                    )}
-                  </div>
-                  <h2 className="text-xl font-semibold mb-2 group-hover:text-blue-600">{product.name}</h2>
-                  <p className="text-gray-600 mb-4 line-clamp-2">{product.description}</p>
-                </Link>
+          {products.length === 0 ? (
+            <div className="text-center py-16 bg-white rounded-lg border border-gray-100">
+              <div className="text-6xl mb-4">🔍</div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Ничего не найдено</h3>
+              <p className="text-gray-500 mb-6">Попробуйте изменить параметры поиска или фильтры</p>
+              <Link href="/" className="inline-block bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition-colors">
+                Сбросить фильтры
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {products.map((product) => {
+                // Считаем товар "Новинкой", если он создан менее 7 дней назад
+                const isNew = new Date(product.created_at).getTime() > Date.now() - 7 * 24 * 60 * 60 * 1000;
                 
-                <div className="mt-auto pt-4 flex flex-col gap-3 border-t border-gray-100">
-                  <div className="text-xl font-bold text-blue-600">
-                    {Number(product.price).toLocaleString('ru-RU')} ₽
+                return (
+                  <div key={product.id} className="border rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow bg-white h-full flex flex-col relative">
+                    {isNew && (
+                      <div className="absolute top-2 left-2 z-10 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded shadow-sm">
+                        Новинка
+                      </div>
+                    )}
+                    <Link href={`/product/${product.slug}`} className="group flex-grow">
+                      <div className="aspect-square bg-gray-100 rounded-md mb-4 flex items-center justify-center overflow-hidden relative">
+                        {product.image ? (
+                          <img src={product.image.startsWith('http') ? product.image : `http://localhost:8000${product.image}`} alt={product.name} className="object-cover w-full h-full" />
+                        ) : (
+                          <span className="text-4xl">📦</span>
+                        )}
+                      </div>
+                      <h2 className="text-xl font-semibold mb-2 group-hover:text-blue-600">{product.name}</h2>
+                      <p className="text-gray-600 mb-4 line-clamp-2">{product.description}</p>
+                    </Link>
+                    
+                    <div className="mt-auto pt-4 flex flex-col gap-3 border-t border-gray-100">
+                      <div className="text-xl font-bold text-blue-600">
+                        {Number(product.price).toLocaleString('ru-RU')} ₽
+                      </div>
+                      <AddToCartButton product={product} />
+                    </div>
                   </div>
-                  <AddToCartButton product={product} />
-                </div>
-              </div>
-            ))}
-          </div>
+                );
+              })}
+            </div>
+          )}
 
           {/* Пагинация */}
-          <div className="mt-12 flex justify-center gap-4">
+          {products.length > 0 && (
+            <div className="mt-12 flex justify-center gap-4">
             {data.previous && (
               <Link
                 href={`/?${new URLSearchParams({ 
@@ -127,7 +169,8 @@ export default async function HomePage({
                 Вперед &rarr;
               </Link>
             )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

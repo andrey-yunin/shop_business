@@ -4,6 +4,11 @@ export interface Category {
   slug: string;
 }
 
+export interface ProductImage {
+  id: number;
+  image: string;
+}
+
 export interface Product {
   id: number;
   category: Category | number;
@@ -15,6 +20,7 @@ export interface Product {
   created_at: string;
   updated_at: string;
   image?: string | null;
+  images: ProductImage[];
 }
 
 export interface OrderItem {
