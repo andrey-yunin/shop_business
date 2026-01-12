@@ -14,5 +14,52 @@ services:
     ports:
       - "5432:5432"
 
+  backend:
+    build: ./backend
+    container_name: djangoshop_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    command: python manage.py runserver 0.0.0.0:8000
+    env_file:
+      - ./backend/.env
+    environment:
+      - DB_HOST=db
+    depends_on:
+      - db
+    volumes:
+      - ./backend:/app
+      - static_volume:/app/staticfiles
+
+  frontend:
+    build: ./frontend
+    container_name: djangoshop_frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost/api
+    extra_hosts:
+      - "localhost:host-gateway"
+    command: sh -c "rm -rf .next && npm install && npm install --save-dev typescript @types/react @types/node && npx next dev"
+    volumes:
+      - ./frontend:/app
+
+  nginx:
+    image: nginx:alpine
+    container_name: djangoshop_nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - static_volume:/app/staticfiles
+      - ./backend/media:/app/media
+    depends_on:
+      - backend
+      - frontend
+
 volumes:
   postgres_data:
+  static_volume:

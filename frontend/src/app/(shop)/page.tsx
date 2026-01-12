@@ -3,6 +3,12 @@ import { getProducts, getCategories } from '../../lib/api';
 import { Product, PaginatedResponse, Category } from '../../../types';
 import { AddToCartButton } from '../../components/ui/AddToCartButton';
 import { CategorySidebar } from '../../components/ui/CategorySidebar';
+import { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'DjangoShop — Интернет-магазин электроники',
+  description: 'Купить электронику, гаджеты и аксессуары с доставкой. Лучшие цены и гарантия качества.',
+};
 
 export default async function HomePage({
   searchParams,

@@ -3,11 +3,33 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AddToCartButton } from '../../../../components/ui/AddToCartButton';
 import { ProductGallery } from '../../../../components/ui/ProductGallery';
+import { Metadata } from 'next';
 
 interface ProductPageProps {
   params: Promise<{
     slug: string;
   }>;
+}
+
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  
+  try {
+    const product = await getProduct(slug);
+    return {
+      title: `${product.name} | DjangoShop`,
+      description: product.description?.slice(0, 160) || `Купить ${product.name} по выгодной цене.`,
+      openGraph: {
+        title: product.name,
+        description: product.description?.slice(0, 160),
+        images: product.image ? [product.image] : [],
+      },
+    };
+  } catch (error) {
+    return {
+      title: 'Товар не найден | DjangoShop',
+    };
+  }
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
