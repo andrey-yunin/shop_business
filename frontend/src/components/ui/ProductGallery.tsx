@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { Product } from '../../../types';
+import { Product } from '../../types/index';
 
 interface ProductGalleryProps {
   product: Product;
@@ -17,7 +17,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
   // Собираем все картинки: главную + дополнительные
   const allImages = [
     ...(product.image ? [{ id: -1, image: product.image }] : []),
-    ...product.images
+    ...(product.images || [])
   ];
 
   if (allImages.length === 0) {
@@ -33,7 +33,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
       {/* Главное фото */}
       <div className="bg-gray-50 rounded-lg aspect-square flex items-center justify-center overflow-hidden relative border border-gray-100">
           <img
-            src={mainImage?.startsWith('http') ? mainImage : `http://localhost:8000${mainImage}`}
+            src={mainImage || ''}
             alt={product.name}
             className="w-full h-full object-contain"
           />
@@ -49,7 +49,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
               className={`w-20 h-20 flex-shrink-0 rounded-md overflow-hidden border-2 ${mainImage === img.image ? 'border-blue-600' : 'border-transparent'}`}
             >
               <img
-                src={img.image.startsWith('http') ? img.image : `http://localhost:8000${img.image}`}
+                src={img.image}
                 alt={`Фото ${img.id}`}
                 className="w-full h-full object-cover"
               />

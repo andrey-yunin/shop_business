@@ -15,7 +15,7 @@ python manage.py migrate
 
 # Собираем статические файлы для Nginx
 echo "Collecting static files..."
-python manage.py collectstatic --no-input
+ALLOWED_HOSTS='*' python manage.py collectstatic --no-input --clear
 
 # Запускаем основную команду (Gunicorn)
 exec "$@"

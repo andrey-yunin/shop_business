@@ -1,6 +1,6 @@
 import Link from 'next/link';
+import { Product, Category } from '../../types';
 import { getProducts, getCategories } from '../../lib/api';
-import { Product, PaginatedResponse, Category } from '../../../types';
 import { AddToCartButton } from '../../components/ui/AddToCartButton';
 import { CategorySidebar } from '../../components/ui/CategorySidebar';
 import { Metadata } from 'next';
@@ -23,8 +23,14 @@ export default async function HomePage({
   const { q, page, category, sort } = await searchParams;
   const currentPage = page ? parseInt(page) : 1;
 
+  const productParams = new URLSearchParams();
+  if (q) productParams.append('search', q);
+  if (page) productParams.append('page', page.toString());
+  if (category) productParams.append('category__slug', category);
+  if (sort) productParams.append('ordering', sort);
+
   const [data, categoriesData] = await Promise.all([
-    getProducts(q, currentPage, category, undefined, undefined, sort),
+    getProducts(productParams.toString()),
     getCategories()
   ]);
 
@@ -110,9 +116,9 @@ export default async function HomePage({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {products.map((product) => {
+              {products.map((product: Product) => {
                 // Считаем товар "Новинкой", если он создан менее 7 дней назад
-                const isNew = new Date(product.created_at).getTime() > Date.now() - 7 * 24 * 60 * 60 * 1000;
+                const isNew = product.created_at ? new Date(product.created_at).getTime() > Date.now() - 7 * 24 * 60 * 60 * 1000 : false;
                 
                 return (
                   <div key={product.id} className="border rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow bg-white h-full flex flex-col relative">
@@ -123,9 +129,7 @@ export default async function HomePage({
                     )}
                     <Link href={`/product/${product.slug}`} className="group flex-grow">
                       <div className="aspect-square bg-gray-100 rounded-md mb-4 flex items-center justify-center overflow-hidden relative">
-                        {product.image ? (
-                          <img src={product.image.startsWith('http') ? product.image : `http://localhost:8000${product.image}`} alt={product.name} className="object-cover w-full h-full" />
-                        ) : (
+                        {product.image ? ( <img src={product.image} alt={product.name} className="object-cover w-full h-full" /> ) : (
                           <span className="text-4xl">📦</span>
                         )}
                       </div>

@@ -4,9 +4,14 @@ export interface Category {
   slug: string;
 }
 
+export interface ProductImage {
+  id: number;
+  image: string;
+}
+
 export interface Product {
   id: number;
-  category: number;
+  category: number | Category;
   name: string;
   slug: string;
   description: string;
@@ -14,6 +19,8 @@ export interface Product {
   stock: number;
   created_at?: string;
   updated_at?: string;
+  image?: string | null;
+  images?: ProductImage[];
 }
 
 export interface OrderItem {
@@ -30,4 +37,14 @@ export interface Order {
   postal_code: string;
   city: string;
   items: OrderItem[];
+  created_at: string;
+  paid: boolean;
+  status: string;
+}
+
+export interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
 }

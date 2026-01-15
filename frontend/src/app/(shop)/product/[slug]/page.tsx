@@ -1,6 +1,7 @@
 import { getProduct } from '../../../../lib/api';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Product } from '../../../../types/index';
 import { AddToCartButton } from '../../../../components/ui/AddToCartButton';
 import { ProductGallery } from '../../../../components/ui/ProductGallery';
 import { Metadata } from 'next';
@@ -16,6 +17,13 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   
   try {
     const product = await getProduct(slug);
+
+    if (!product) {
+      return {
+        title: 'Товар не найден | DjangoShop',
+      };
+    }
+
     return {
       title: `${product.name} | DjangoShop`,
       description: product.description?.slice(0, 160) || `Купить ${product.name} по выгодной цене.`,
@@ -40,6 +48,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
     product = await getProduct(slug);
   } catch (error) {
     console.error(`Ошибка при загрузке товара "${slug}":`, error);
+    notFound();
+  }
+
+  if (!product) {
     notFound();
   }
 
