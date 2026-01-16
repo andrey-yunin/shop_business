@@ -11,15 +11,46 @@ class CategoryViewSet(viewsets.ModelViewSet):
     lookup_field = 'slug'  # Ищем категории по слагу
     pagination_class = None
 
+    def get_queryset(self):
+        if self.action == 'list':
+            return Category.objects.filter(parent__isnull=True)
+        return Category.objects.all()
+
 class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     lookup_field = 'slug'  # Ищем товары по слагу
     filter_backends = [filters.SearchFilter, DjangoFilterBackend, filters.OrderingFilter]
     search_fields = ['name', 'description']
-    filterset_fields = ['category__slug']
+    # Убираем category__slug из автоматических фильтров, так как обрабатываем его вручную
+    filterset_fields = [] 
     ordering_fields = ['price', 'created_at']
     ordering = ['-created_at']
+
+    def get_queryset(self):
+        queryset = Product.objects.all()
+        
+        # Кастомная фильтрация по категории с учетом вложенности
+        category_slug = self.request.query_params.get('category__slug')
+        if category_slug:
+            try:
+                category = Category.objects.get(slug=category_slug)
+                # Собираем ID категории и всех её подкатегорий (рекурсивно)
+                categories_ids = [category.id]
+                # Используем очередь для обхода дерева (BFS)
+                queue = [category]
+                while queue:
+                    current_cat = queue.pop(0)
+                    children = current_cat.children.all()
+                    for child in children:
+                        categories_ids.append(child.id)
+                        queue.append(child)
+                
+                queryset = queryset.filter(category__id__in=categories_ids)
+            except Category.DoesNotExist:
+                return Product.objects.none()
+        
+        return queryset
 
 class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.all()

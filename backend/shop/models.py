@@ -5,6 +5,14 @@ from django.contrib.auth.models import User
 class Category(models.Model):
     name = models.CharField(max_length=200, db_index=True, verbose_name="Название")
     slug = models.SlugField(max_length=200, unique=True)
+    parent = models.ForeignKey(
+        'self',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='children',
+        verbose_name="Родительская категория"
+    )
 
     class Meta:
         ordering = ('name',)

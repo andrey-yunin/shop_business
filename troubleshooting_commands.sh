@@ -10,6 +10,9 @@ sudo chmod a+r /etc/apt/keyrings/docker.asc
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$UBUNTU_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 
 # 2. Установка Docker и плагина Compose
+# Удаляем старую версию docker-compose (v1), чтобы избежать конфликтов и ошибок KeyError
+sudo apt-get remove -y docker-compose
+sudo rm -f /usr/local/bin/docker-compose
 sudo apt-get update
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
@@ -54,6 +57,14 @@ docker compose -f docker-compose.prod.yml down
 
 # Исправление файлов "на лету" (sed)
 # sed -i "s|../../../../types|../../../types|g" frontend/src/app/\(shop\)/profile/page.tsx
+
+# --- Полная очистка проекта (Deep Clean) ---
+# Полезно при странных ошибках сборки или переключении между Dev и Prod
+docker compose down
+sudo rm -rf frontend/node_modules
+sudo rm -rf frontend/.next
+sudo find . -type d -name "__pycache__" -exec rm -r {} +
+sudo rm -rf backend/staticfiles
 
 # Поиск процессов, занимающих порт
 # sudo lsof -i :3000
