@@ -1,16 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Product } from '../types';
-
-export interface CartItem extends Product {
-  quantity: number;
-}
+import { Product, CartItem } from '../types';
 
 interface CartState {
   items: CartItem[];
-  addItem: (product: Product) => void;
-  removeItem: (productId: number) => void;
-  updateQuantity: (productId: number, quantity: number) => void;
+  addToCart: (product: Product) => void;
+  removeFromCart: (productId: number) => void;
+  increaseQuantity: (productId: number) => void;
+  decreaseQuantity: (productId: number) => void;
   clearCart: () => void;
   totalPrice: () => number;
 }
@@ -19,46 +16,84 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
-      addItem: (product) => {
-        const items = get().items;
+
+      addToCart: (product) => {
+        const { items } = get();
         const existingItem = items.find((item) => item.id === product.id);
 
         if (existingItem) {
-          set({
-            items: items.map((item) =>
-              item.id === product.id
-                ? { ...item, quantity: item.quantity + 1 }
-                : item
-            ),
-          });
+          // Если товар уже в корзине, увеличиваем количество, если сток позволяет
+          if (existingItem.quantity < product.stock) {
+            set({
+              items: items.map((item) =>
+                item.id === product.id
+                  ? { ...item, quantity: item.quantity + 1 }
+                  : item
+              ),
+            });
+          }
         } else {
-          set({ items: [...items, { ...product, quantity: 1 }] });
+          // Иначе, добавляем новый товар, только если он есть в наличии
+          if (product.stock > 0) {
+            set({ items: [...items, { ...product, quantity: 1 }] });
+          }
         }
       },
-      removeItem: (productId) => {
-        set({ items: get().items.filter((item) => item.id !== productId) });
-      },
-      updateQuantity: (productId, quantity) => {
-        if (quantity <= 0) {
-          get().removeItem(productId);
-          return;
-        }
+
+      removeFromCart: (productId) => {
         set({
-          items: get().items.map((item) =>
-            item.id === productId ? { ...item, quantity } : item
-          ),
+          items: get().items.filter((item) => item.id !== productId),
         });
       },
-      clearCart: () => set({ items: [] }),
+
+      increaseQuantity: (productId) => {
+        const { items } = get();
+        set({
+          items: items.map((item) => {
+            if (item.id === productId) {
+               if (item.quantity < item.stock) {
+                 return { ...item, quantity: item.quantity + 1 };
+               }
+               return item;
+            }
+            return item;
+          }),
+        });
+      },
+
+      decreaseQuantity: (productId) => {
+        const currentItems = get().items;
+        const itemToDecrease = currentItems.find((item) => item.id === productId);
+
+        if (itemToDecrease) {
+          if (itemToDecrease.quantity > 1) {
+            set({
+              items: currentItems.map((item) =>
+                item.id === productId
+                  ? { ...item, quantity: item.quantity - 1 }
+                  : item
+              ),
+            });
+          } else {
+            // Если количество 1, удаляем именно этот товар через filter по ID
+            set({
+              items: currentItems.filter((item) => item.id !== productId),
+            });
+          }
+        }
+      },
+
+      clearCart: () => {
+        set({ items: [] });
+      },
+
       totalPrice: () => {
-        return get().items.reduce(
-          (total, item) => total + Number(item.price) * item.quantity,
-          0
-        );
+        const { items } = get();
+        return items.reduce((total, item) => total + Number(item.price) * item.quantity, 0);
       },
     }),
     {
-      name: 'cart-storage', // имя ключа в LocalStorage
+      name: 'cart-storage',
     }
   )
 );

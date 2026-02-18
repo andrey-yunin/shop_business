@@ -9,7 +9,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const addItem = useCartStore((state) => state.addItem);
+  const addToCart = useCartStore((state) => state.addToCart);
 
   return (
     <div className="group border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-all bg-white flex flex-col h-full">
@@ -29,10 +29,11 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
         
         <button 
-          onClick={() => addItem(product)}
-          className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors font-medium active:scale-95 transform"
+          onClick={() => addToCart(product)}
+          disabled={product.stock === 0}
+          className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors font-medium active:scale-95 transform disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
         >
-          В корзину
+          {product.stock > 0 ? 'В корзину' : 'Нет в наличии'}
         </button>
       </div>
     </div>
